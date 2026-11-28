@@ -1791,3 +1791,431 @@ function showOrderConfirmation() {
 
 updateCategoryLanguage();
 displayProducts("all");
+// =====================================
+// 2cupI - CUSTOMER AI ASSISTANT
+// =====================================
+
+(function init2cupIAssistant() {
+    if (document.getElementById("cupi-widget")) return;
+
+    const cupiStyle = document.createElement("style");
+
+    cupiStyle.textContent = `
+        #cupi-widget {
+            position: fixed;
+            right: 18px;
+            bottom: 18px;
+            z-index: 10000;
+            direction: rtl;
+            font-family: inherit;
+            color: #194b3e;
+        }
+
+#cupi-launcher {
+    width: 115px;
+    height: 115px;
+    padding: 0;
+    border: 4px solid #ed792c;
+    border-radius: 50%;
+    background: #ed792c;
+    overflow: hidden;
+    cursor: pointer;
+    box-shadow: 0 5px 20px rgba(237, 121, 44, 0.4);
+    transition: transform .25s ease;
+}
+
+#cupi-launcher img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+    border-radius: 50%;
+    background: #ed792c;
+}
+
+#cupi-launcher:hover {
+    transform: scale(1.08);
+}
+
+#cupi-launcher:active {
+    transform: scale(.94);
+}
+
+        #cupi-panel {
+            position: absolute;
+            right: 0;
+            bottom: 70px;
+            display: none;
+            flex-direction: column;
+            width: min(360px, calc(100vw - 36px));
+            height: min(500px, calc(100vh - 120px));
+            overflow: hidden;
+            border: 1px solid #e5dfd5;
+            border-radius: 18px;
+            background: #fffaf2;
+            box-shadow: 0 12px 38px #0003;
+        }
+
+        #cupi-panel.is-open {
+            display: flex;
+        }
+
+        .cupi-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 14px 16px;
+            background: #194b3e;
+            color: #fff;
+        }
+
+        .cupi-header-title {
+            font-weight: 800;
+            font-size: 16px;
+        }
+
+        .cupi-header-subtitle {
+            margin-top: 3px;
+            font-size: 11px;
+            opacity: .85;
+        }
+
+        #cupi-close {
+            border: 0;
+            background: transparent;
+            color: #fff;
+            font-size: 25px;
+            cursor: pointer;
+        }
+
+        #cupi-messages {
+            display: flex;
+            flex: 1;
+            flex-direction: column;
+            gap: 10px;
+            overflow-y: auto;
+            padding: 14px;
+            background: #fffaf2;
+        }
+
+        .cupi-message {
+            max-width: 85%;
+            padding: 10px 12px;
+            border-radius: 13px;
+            font-size: 13px;
+            line-height: 1.7;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .cupi-message.assistant {
+            align-self: flex-start;
+            border: 1px solid #e8e1d6;
+            border-bottom-right-radius: 4px;
+            background: #fff;
+        }
+
+        .cupi-message.user {
+            align-self: flex-end;
+            border-bottom-left-radius: 4px;
+            background: #e8efe8;
+        }
+
+        .cupi-message.error {
+            color: #a12622;
+        }
+
+        .cupi-composer {
+            display: flex;
+            align-items: flex-end;
+            gap: 8px;
+            padding: 10px;
+            border-top: 1px solid #e8e1d6;
+            background: #fff;
+        }
+
+        #cupi-input {
+            flex: 1;
+            min-width: 0;
+            max-height: 90px;
+            resize: none;
+            border: 1px solid #d8dfd6;
+            border-radius: 11px;
+            padding: 10px;
+            font: inherit;
+            font-size: 13px;
+            outline-color: #194b3e;
+        }
+
+        #cupi-send {
+            min-width: 44px;
+            height: 42px;
+            border: 0;
+            border-radius: 10px;
+            background: #ed792c;
+            color: #fff;
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        #cupi-send:disabled {
+            opacity: .55;
+            cursor: wait;
+        }
+
+        @media (max-width: 480px) {
+            #cupi-widget {
+                right: 12px;
+                bottom: 12px;
+            }
+
+            #cupi-panel {
+                right: 0;
+                width: calc(100vw - 24px);
+                height: min(520px, calc(100vh - 100px));
+            }
+        }
+    `;
+
+    document.head.appendChild(cupiStyle);
+
+    const widget = document.createElement("div");
+    widget.id = "cupi-widget";
+
+    widget.innerHTML = `
+        <section id="cupi-panel"
+            aria-label="2cupI assistant"
+            aria-hidden="true">
+
+            <header class="cupi-header">
+                <div>
+                    <div class="cupi-header-title">2cupI ☕</div>
+
+                    <div class="cupi-header-subtitle"
+                        data-cupi-subtitle>
+                        مساعدك الذكي في 2CUPS
+                    </div>
+                </div>
+
+                <button id="cupi-close"
+                    type="button"
+                    aria-label="Close">
+                    ×
+                </button>
+            </header>
+
+            <div id="cupi-messages" aria-live="polite"></div>
+
+            <form class="cupi-composer" id="cupi-form">
+
+                <textarea id="cupi-input"
+                    rows="1"
+                    maxlength="1000"
+                    placeholder="اكتب رسالتك هنا..."
+                    aria-label="Message">
+                </textarea>
+
+                <button id="cupi-send"
+                    type="submit"
+                    aria-label="Send">
+                    ➤
+                </button>
+
+            </form>
+        </section>
+
+    <button id="cupi-launcher"
+    type="button"
+    aria-label="Open 2cupI">
+
+   <img src="./imges/2cupI-robot.png"
+     alt="2cupI AI Assistant">
+</button>
+    `;
+
+    document.body.appendChild(widget);
+
+    const panel = widget.querySelector("#cupi-panel");
+    const launcher = widget.querySelector("#cupi-launcher");
+    const closeButton = widget.querySelector("#cupi-close");
+    const messagesBox = widget.querySelector("#cupi-messages");
+    const form = widget.querySelector("#cupi-form");
+    const input = widget.querySelector("#cupi-input");
+    const sendButton = widget.querySelector("#cupi-send");
+    const subtitle = widget.querySelector("[data-cupi-subtitle]");
+
+    const conversationHistory = [];
+    let isSending = false;
+
+    function addCupiMessage(text, sender, isError = false) {
+        const bubble = document.createElement("div");
+
+        bubble.className =
+            `cupi-message ${sender}${isError ? " error" : ""}`;
+
+        bubble.textContent = text;
+
+        messagesBox.appendChild(bubble);
+        messagesBox.scrollTop = messagesBox.scrollHeight;
+
+        return bubble;
+    }
+
+    function updateCupiLanguage() {
+        const english = currentLanguage === "en";
+
+        widget.style.direction = english ? "ltr" : "rtl";
+
+        subtitle.textContent = english
+            ? "Your smart 2CUPS assistant"
+            : "مساعدك الذكي في 2CUPS";
+
+        input.placeholder = english
+            ? "Type your message..."
+            : "اكتب رسالتك هنا...";
+
+        launcher.setAttribute(
+            "aria-label",
+            english ? "Open 2cupI" : "افتح 2cupI"
+        );
+
+        closeButton.setAttribute(
+            "aria-label",
+            english ? "Close" : "إغلاق"
+        );
+
+        sendButton.setAttribute(
+            "aria-label",
+            english ? "Send" : "إرسال"
+        );
+    }
+
+    function openCupi() {
+        panel.classList.add("is-open");
+        panel.setAttribute("aria-hidden", "false");
+        launcher.setAttribute("aria-expanded", "true");
+        input.focus();
+    }
+
+    function closeCupi() {
+        panel.classList.remove("is-open");
+        panel.setAttribute("aria-hidden", "true");
+        launcher.setAttribute("aria-expanded", "false");
+    }
+
+    launcher.addEventListener("click", openCupi);
+    closeButton.addEventListener("click", closeCupi);
+
+    addCupiMessage(
+        currentLanguage === "en"
+            ? "Welcome to 2CUPS! How can I help you choose today?"
+            : "ياهلا في 2CUPS! ☕ كيف نقدر نساعدك في اختيار طلبك اليوم؟",
+        "assistant"
+    );
+
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const message = input.value.trim();
+
+        if (!message || isSending) return;
+
+        addCupiMessage(message, "user");
+
+        conversationHistory.push({
+            role: "user",
+            text: message
+        });
+
+        input.value = "";
+
+        isSending = true;
+        sendButton.disabled = true;
+        sendButton.textContent = "…";
+
+        const loadingBubble = addCupiMessage(
+            currentLanguage === "en"
+                ? "Thinking…"
+                : "لحظة، أفكر لك...",
+            "assistant"
+        );
+
+        try {
+            const response = await fetch(
+                `${SUPABASE_URL}/functions/v1/cupi-chat`,
+                {
+                    method: "POST",
+
+                    headers: SUPABASE_HEADERS,
+
+                    body: JSON.stringify({
+                        message,
+                        history: conversationHistory.slice(-8, -1)
+                    })
+                }
+            );
+
+            const result = await response.json();
+
+            loadingBubble.remove();
+
+            if (!response.ok || typeof result.reply !== "string") {
+                throw new Error(
+                    result.error || "Assistant request failed"
+                );
+            }
+
+            addCupiMessage(result.reply, "assistant");
+
+            conversationHistory.push({
+                role: "model",
+                text: result.reply
+            });
+
+            if (conversationHistory.length > 8) {
+                conversationHistory.splice(
+                    0,
+                    conversationHistory.length - 8
+                );
+            }
+
+        } catch (error) {
+            console.error("2cupI chat error:", error);
+
+            loadingBubble.remove();
+
+            addCupiMessage(
+                currentLanguage === "en"
+                    ? "Sorry, the assistant is temporarily unavailable. Please try again."
+                    : "عذرًا، المساعد غير متاح حاليًا. حاول مرة أخرى بعد قليل.",
+                "assistant",
+                true
+            );
+
+        } finally {
+            isSending = false;
+            sendButton.disabled = false;
+            sendButton.textContent = "➤";
+            input.focus();
+        }
+    });
+
+    input.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" && !event.shiftKey) {
+            event.preventDefault();
+            form.requestSubmit();
+        }
+    });
+
+    if (languageButton) {
+        languageButton.addEventListener(
+            "click",
+            updateCupiLanguage
+        );
+    }
+
+    updateCupiLanguage();
+
+})();

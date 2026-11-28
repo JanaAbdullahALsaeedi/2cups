@@ -1,4 +1,4 @@
-
+?variant="standard" title="staff.html — لوحة الموظفين ثنائية اللغة" id="62841"
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -24,12 +24,19 @@
         </div>
 
         <div class="header-actions">
+
+            <button id="languageToggle" class="refresh-btn" type="button">
+                English
+            </button>
+
             <span id="connectionStatus" class="connection-status">
                 غير مسجل الدخول
             </span>
+
             <button id="logoutBtn" class="logout-btn" hidden>
                 تسجيل الخروج
             </button>
+
         </div>
     </header>
 
@@ -37,16 +44,22 @@
 
         <!-- تسجيل الدخول -->
         <section id="loginSection" class="login-section">
+
             <div class="login-card">
                 <div class="login-logo">2CUPS</div>
 
-                <h1>مرحباً بعودتك</h1>
-                <p class="login-description">
+                <h1 data-i18n="welcomeBack">مرحباً بعودتك</h1>
+
+                <p class="login-description" data-i18n="loginDescription">
                     سجّل الدخول لمتابعة طلبات العملاء
                 </p>
 
                 <form id="loginForm">
-                    <label for="email">البريد الإلكتروني</label>
+
+                    <label for="email" data-i18n="emailLabel">
+                        البريد الإلكتروني
+                    </label>
+
                     <input
                         type="email"
                         id="email"
@@ -55,7 +68,10 @@
                         autocomplete="username"
                     >
 
-                    <label for="password">كلمة المرور</label>
+                    <label for="password" data-i18n="passwordLabel">
+                        كلمة المرور
+                    </label>
+
                     <input
                         type="password"
                         id="password"
@@ -64,68 +80,85 @@
                         autocomplete="current-password"
                     >
 
-                    <button type="submit" id="loginBtn" class="primary-btn">
+                    <button type="submit" id="loginBtn" class="primary-btn"
+                        data-i18n="login">
                         تسجيل الدخول
                     </button>
 
                     <p id="loginMessage" class="message" role="alert"></p>
+
                 </form>
             </div>
+
         </section>
 
         <!-- لوحة الطلبات -->
         <section id="dashboardSection" hidden>
 
             <div class="welcome-row">
+
                 <div>
                     <p class="eyebrow">2CUPS MANAGEMENT</p>
-                    <h1>لوحة متابعة الطلبات</h1>
-                    <p class="welcome-description">
+
+                    <h1 data-i18n="dashboardTitle">
+                        لوحة متابعة الطلبات
+                    </h1>
+
+                    <p class="welcome-description" data-i18n="dashboardDescription">
                         تابعي الطلبات وحدّثي حالتها أولاً بأول
                     </p>
                 </div>
 
-           <div class="dashboard-actions">
-    <button id="enableSoundBtn" class="refresh-btn">
-        🔔 تفعيل صوت التنبيه
-    </button>
+                <div class="dashboard-actions">
+                    <button id="refreshBtn" class="refresh-btn">
+                        <span data-i18n="refresh">تحديث الطلبات</span> ↻
+                    </button>
+                </div>
 
-    <button id="refreshBtn" class="refresh-btn">
-        تحديث الطلبات ↻
-    </button>
-</div>
+            </div>
 
+            <!-- الإحصائيات -->
             <div class="stats-grid">
+
                 <div class="stat-card">
-                    <span>كل الطلبات</span>
+                    <span data-i18n="totalOrders">كل الطلبات</span>
                     <strong id="totalOrders">0</strong>
                 </div>
 
                 <div class="stat-card">
-                    <span>طلبات جديدة</span>
+                    <span data-i18n="newOrders">طلبات جديدة</span>
                     <strong id="newOrders">0</strong>
                 </div>
 
                 <div class="stat-card">
-                    <span>قيد التحضير</span>
+                    <span data-i18n="preparingOrders">قيد التحضير</span>
                     <strong id="preparingOrders">0</strong>
                 </div>
 
                 <div class="stat-card">
-                    <span>جاهزة للاستلام</span>
+                    <span data-i18n="readyOrders">جاهزة للاستلام</span>
                     <strong id="readyOrders">0</strong>
                 </div>
+
             </div>
 
+            <!-- الطلبات الواردة -->
             <div class="orders-heading">
-                <h2>الطلبات الواردة</h2>
-                <span id="lastUpdated">بانتظار تحميل الطلبات</span>
+
+                <h2 data-i18n="incomingOrders">الطلبات الواردة</h2>
+
+                <span id="lastUpdated">
+                    بانتظار تحميل الطلبات
+                </span>
+
             </div>
 
             <div id="ordersContainer" class="orders-container">
-                <div class="empty-state">
+
+                <div class="empty-state" data-i18n="loadingOrders">
                     جاري تحميل الطلبات...
                 </div>
+
             </div>
 
             <p id="dashboardMessage" class="message" role="alert"></p>
@@ -135,7 +168,9 @@
     </main>
 
     <footer class="staff-footer">
-        <p>2CUPS © 2026 — جميع الحقوق محفوظة</p>
+        <p data-i18n="footer">
+            2CUPS © 2026 — جميع الحقوق محفوظة
+        </p>
     </footer>
 
 </body>
